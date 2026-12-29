@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A little note for you</title>
+
+<style>
+  @font-face {
+  font-family: "Minecraft";
+  src: url("minecraft.ttf") format("truetype");
+}
+:root {
+  color-scheme: light;
+  --background: url("wheatbg.png") center / cover fixed #6b5326;
+  --font: "Minecraft", monospace;
+  --message-size: 20px;
+  --title-size: 28px;
+  --paper: #fff4dc;
+  --ink: #3b2a1a;
+  --faded: #88724f;
+  --accent: #8a4b1f;
+  --wrong-bg: #f4b39a;
+  --tape: rgba(214, 166, 52, .85);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--background);
+  font-family: var(--font);
+  color: var(--ink);
+}
+
+main {
+  width: 100%;
+  max-width: 860px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+/* Polaroid photo */
+.polaroid {
+  position: relative;
+  width: 260px; max-width: 100%;
+  padding: 14px 14px 10px;
+  background: var(--paper);
+  box-shadow: 0 8px 22px rgba(90, 30, 60, .2);
+  transform: rotate(-3deg);
+  text-align: center;
+}
+.polaroid::before {         
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 75px;
+  width: 110px;
+  height: 28px;
+  background: var(--tape);
+  transform: rotate(4deg);
+}
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+#caption { margin: 10px 0 0; font-size: 24px; }
+
+.card {
+  flex: 1 1 340px;
+  background: var(--paper);
+  border-radius: 6px 28px 6px 28px;
+  padding: 28px;
+  box-shadow: 0 8px 22px rgba(90, 30, 60, .18);
+}
+h1 { margin: 0 0 16px; font-size: var(--title-size); color: var(--accent); }
+.line {
+  margin: 0 0 8px;
+  font-size: var(--message-size);
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.line span { color: var(--faded); }
+.line .right { color: var(--ink); }
+.line .wrong { color: var(--ink); background: var(--wrong-bg); }
+.line .next { border-bottom: 3px solid var(--accent); }
+
+input {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 22px;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+}
+button {
+  margin-top: 16px;
+  padding: 8px 22px;
+  font-family: inherit;
+  font-size: 22px;
+  color: var(--paper);
+  background: var(--accent);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<main>
+  <div class="polaroid">
+    <img class="photo" src="kalkal.jpg" alt="aking asawa">
+    <p id="caption"></p>
+  </div>
+
+  <section class="card">
+    <h1 id="title"></h1>
+    <div id="lines" aria-live="polite"></div>
+    <input id="typing" placeholder="start typing here!" aria-label="start typing here!"
+           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <button id="again" hidden>Play again</button>
+  </section>
+</main>
+
+<script>
+
+const TITLE = "a message for my kalkal";
+
+const MESSAGE = [
+  "hello there, my sweetheart!",
+  "I know it's been a rough year",
+  "one of the roughest in a while for sure",
+  "and I know it's getting harder to",
+  "keep on pushing forward, especially when",
+  "it feels like nothing's going to change.",
+  "do me a favor before you continue typing?",
+  "take my hand (or lion's!)",
+  "and squeeze it tight,",
+  "allow me to tell you a story,",
+  "that i hope will share some light,",
+  "(i'm totally not ripping off any parables)",
+  "There once was a girl who grew grain on her farm,",
+  "she had all kinds of grain! One for each kind of person",
+  "The tea master always bought the barley,",
+  " 'Good for tea!' he would always say,",
+  "The gymrats always bought the oats,",
+  "'Good for breakfast!' they would always say.",
+  "The cook always bought the rice,",
+  "'Good for a family!' she would always say.",
+  "But no one ever bought the wheat,",
+  "The wheat was for her commune,",
+  "the people she lived with.",
+  "'No good.' They would always say. 'Bad grain, bad harvest.'",
+  "They always thought the wheat to be bad",
+  "For they didn't know how to prepare it!",
+  "Wheat doesn't go in tea, nor is it served as oats,",
+  "Wheat can't be used as rice either,",
+  " because they'd get stuck in your throat!",
+  "But the girl didn't know that,",
+  "How would any of them know?",
+  "But even when she tried to throw away her wheat,",
+  "It would still grow, grow, grow.",
+  "One day, she had decided, to get rid of it for good,",
+  "What good is a field of wheat when no one wants it as food?",
+  "So she took a great big bucket, and prepared to wash it all away,",
+  "When somebody shouted 'Stop!' and ran to meet her in the hay.",
+  "He put a hand on her shoulder and looked down at her with kind eyes,",
+  "Why would you wash away your wheat? To make room for rice and rye?",
+  "Nobody wants my wheat, they'd rather have oats and tea,",
+  "But your wheat can do all that and more!",
+  "Well, no one ever told me.",
+  "The man sat with her and taught her all the things that wheat could do,",
+  "Make a porridge, make a drink, pies, cookies, and noodles too!,",
+  "Before, her family would always say the wheat was such a waste,",
+  "but now, the girl had realized that they had only lacked good taste!,",
+  "So she grew her grain across the fields based on one man's promise",
+  "You'll grow rich and well-provided for, if you grow the wheat and be honest,",
+  "So, she grew the grain, and next summer came, and her bounty overflowed,",
+  "Her grain had always been good, that's what He said, what she'd been told,",
+  "The tea master, and the gymrats, and the cook all ran to buy it,",
+  "Since when have you grown grain this good?",
+  "Since always!",
+  "They grew quiet.",
+  "The wheat lasted her all her days, and each summer she would plant,",
+  "A whole new stretch of wheat, just as her real Papa had commanded",
+  "Your wheat is good, your grain is blessed, your seed has always been right,",
+  "Because your wheat can grow, through summers and winter nights,",
+  "Your field was razed but just like wheat, life will breathe into it anew",
+  "The most important part, my love, is always going to be you.",
+  "I know this year was very hard, and you lost so much so early,",
+  "But you still have your wheat and your seeds to grow back your bounty.",
+  "In another field for sure, but you know what I mean.",
+  "What I'm trying to say is that just because this year wasn't a good harvest,",
+  "it doesn't mean next year won't be as well.",
+  "You still have so many more seasons,",
+  "And so many more harvests",
+  "And there will be a season to rebuild.",
+  "Bilog ang mundo, irog ko,",
+  "But through your highs and your lows,",
+  "Whether you're on top of the world or at the bottom of the barrel,",
+  "Papa will be there, and I will be here, too.",
+  "Mahal na mahal kita,",
+  "Iyong iyo, asawa mo, Atty. mo",
+];
+
+const ENDING = "yay, you finished!";
+const CAPTION = "my kalkal!";
+
+
+
+const IGNORE_CAPITALS = true;  
+
+
+const $ = id => document.getElementById(id);
+const linesBox = $("lines"), typing = $("typing"), again = $("again");
+let current = 0, lineEl;
+
+$("title").textContent = TITLE;
+$("caption").textContent = CAPTION;
+
+function clean(text) {
+  text = text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+  return IGNORE_CAPITALS ? text.toLowerCase() : text;
+}
+
+function showLine() {
+  lineEl = document.createElement("p");
+  lineEl.className = "line";
+  linesBox.appendChild(lineEl);
+    if (linesBox.children.length > 2) linesBox.firstElementChild.remove();
+  typing.value = "";
+  paint();
+}
+
+function paint() {
+  const target = MESSAGE[current];
+  const typed = typing.value;
+  lineEl.textContent = "";
+  [...target].forEach((char, i) => {
+    const s = document.createElement("span");
+    s.textContent = char;
+    if (i < typed.length) {
+      s.className = clean(typed[i] || "") === clean(char) ? "right" : "wrong";
+    } else if (i === typed.length) {
+      s.className = "next";
+    }
+    lineEl.appendChild(s);
+  });
+}
+
+typing.addEventListener("input", () => {
+  paint();
+  if (clean(typing.value.trimEnd()) !== clean(MESSAGE[current].trimEnd())) return;
+
+  lineEl.textContent = MESSAGE[current];
+  current++;
+  if (current < MESSAGE.length) {
+    showLine();
+  } else {
+    typing.hidden = true;
+    again.hidden = false;
+    const end = document.createElement("p");
+    end.className = "line";
+    end.textContent = ENDING;
+    linesBox.appendChild(end);
+  }
+});
+
+again.addEventListener("click", () => {
+  current = 0;
+  linesBox.textContent = "";
+  typing.hidden = false;
+  again.hidden = true;
+  showLine();
+  typing.focus();
+});
+
+
+showLine();
+</script>
+</body>
+</html>
